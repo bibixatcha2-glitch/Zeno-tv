@@ -71,6 +71,8 @@ import com.example.data.model.PlanItem
 import com.example.data.model.SubscriptionInfo
 import com.example.data.model.UserProfile
 import com.example.data.model.WatchHistoryItem
+import com.example.billing.PlayBillingUiState
+import com.example.ui.components.PlayBillingPurchaseSheet
 import com.example.ui.components.QualityBadge
 import com.example.ui.components.ZenoCenteredHeader
 import com.example.ui.components.ZenoMenuRow
@@ -98,6 +100,11 @@ fun ProfileScreen(
     favorites: List<FavoriteItem>,
     history: List<WatchHistoryItem>,
     isAdmin: Boolean,
+    billingState: PlayBillingUiState,
+    isBillingServerConfigured: Boolean,
+    localizedPriceForPlan: (PlanItem, Boolean) -> String?,
+    onLaunchPlayBilling: (PlanItem, Boolean) -> Unit,
+    onResetBillingState: () -> Unit,
     promoLoading: Boolean,
     promoFeedback: Pair<Boolean, String>?,
     onSelectPlan: (PlanItem) -> Unit,
@@ -142,10 +149,16 @@ fun ProfileScreen(
                 dateFmt = dateFmt,
                 moneyFmt = moneyFmt,
                 isAdmin = isAdmin,
+                billingState = billingState,
+                isBillingServerConfigured = isBillingServerConfigured,
+                localizedPriceForPlan = localizedPriceForPlan,
+                onLaunchPlayBilling = onLaunchPlayBilling,
+                onResetBillingState = onResetBillingState,
                 promoLoading = promoLoading,
                 promoFeedback = promoFeedback,
                 onBack = {
                     onClearPromoFeedback()
+                    onResetBillingState()
                     subView = ProfileSubView.MAIN
                 },
                 onSelectPlan = onSelectPlan,
@@ -592,6 +605,11 @@ private fun PlansSubScreen(
     dateFmt: SimpleDateFormat,
     moneyFmt: NumberFormat,
     isAdmin: Boolean,
+    billingState: PlayBillingUiState,
+    isBillingServerConfigured: Boolean,
+    localizedPriceForPlan: (PlanItem, Boolean) -> String?,
+    onLaunchPlayBilling: (PlanItem, Boolean) -> Unit,
+    onResetBillingState: () -> Unit,
     promoLoading: Boolean,
     promoFeedback: Pair<Boolean, String>?,
     onBack: () -> Unit,
@@ -600,10 +618,11 @@ private fun PlansSubScreen(
     modifier: Modifier = Modifier,
 ) {
     var yearlyBilling by remember { mutableStateOf(false) }
-    var selectedIdx by remember { mutableStateOf(0) }
+    var selectedIdx by remember { mutableStateOf(1.coerceAtMost((plans.size - 1).coerceAtLeast(0))) }
     var promoInput by remember { mutableStateOf("") }
+    var checkoutPlan by remember { mutableStateOf<PlanItem?>(null) }
 
-    val displayPlans = plans.take(2)
+    val displayPlans = plans.take(3)
     val activePlan = displayPlans.getOrNull(selectedIdx) ?: plans.firstOrNull()
 
     Column(
@@ -892,7 +911,10 @@ private fun PlansSubScreen(
                             }
                             Spacer(Modifier.height(4.dp))
                             Button(
-                                onClick = { onSelectPlan(activePlan) },
+                                onClick = {
+                                    onResetBillingState()
+                                    checkoutPlan = activePlan
+                                },
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.primary,
@@ -904,7 +926,7 @@ private fun PlansSubScreen(
                                     .testTag("plan_subscribe_button")
                             ) {
                                 Text(
-                                    text = stringResource(R.string.profile_choose_plan),
+                                    text = "Google Play orqali obuna bo‘lish",
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
                                 )
                             }
@@ -1007,5 +1029,24 @@ private fun PlansSubScreen(
                 }
             }
         }
+    }
+
+    val sheetPlan = checkoutPlan
+    if (sheetPlan != null) {
+        PlayBillingPurchaseSheet(
+            plan = sheetPlan,
+            yearlyBilling = yearlyBilling,
+            localizedPlayPrice = localizedPriceForPlan(sheetPlan, yearlyBilling),
+            billingState = billingState,
+            isServerConfigured = isBillingServerConfigured,
+            moneyFmt = moneyFmt,
+            onConfirmPurchase = {
+                onLaunchPlayBilling(sheetPlan, yearlyBilling)
+            },
+            onDismiss = {
+                checkoutPlan = null
+                onResetBillingState()
+            }
+        )
     }
 }

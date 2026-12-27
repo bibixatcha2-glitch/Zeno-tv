@@ -1,5 +1,8 @@
 package com.example
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -67,10 +70,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.auth.signOutUser
+import com.example.billing.PlayBillingManager
 import com.example.data.firestore.ZenoRepository
 import com.example.data.model.ChannelItem
 import com.example.data.model.ContentType
 import com.example.data.model.MovieItem
+import com.example.data.model.PlanItem
 import com.example.data.model.PlayerRequest
 import com.example.data.model.SeriesItem
 import com.example.data.model.UiState
@@ -158,6 +163,27 @@ private fun ZenoAuthenticatedApp(user: FirebaseUser) {
             }
         }
     )
+
+    val billingManager = remember(context) {
+        PlayBillingManager(
+            context = context,
+            scope = scope,
+            onOrderFallbackNeeded = { planId, planName, amountUzs ->
+                viewModel.requestPlanCheckout(
+                    PlanItem(
+                        id = planId,
+                        name = planName,
+                        priceUzs = amountUzs,
+                    )
+                )
+            }
+        )
+    }
+    DisposableEffect(billingManager) {
+        billingManager.startConnection()
+        onDispose { billingManager.endConnection() }
+    }
+    val billingState by billingManager.state.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     LaunchedEffect(viewModel) {
@@ -553,6 +579,22 @@ private fun ZenoAuthenticatedApp(user: FirebaseUser) {
                         favorites = favorites,
                         history = history,
                         isAdmin = isAdmin,
+                        billingState = billingState,
+                        isBillingServerConfigured = billingManager.isServerConfigured,
+                        localizedPriceForPlan = { plan, yearly ->
+                            billingManager.formattedPriceFor(plan.id, plan.name, yearly)
+                        },
+                        onLaunchPlayBilling = { plan, yearly ->
+                            val shownPrice = if (yearly) plan.priceUzs * 10L else plan.priceUzs
+                            billingManager.launchSubscriptionPurchase(
+                                activity = context.findActivity(),
+                                planId = plan.id,
+                                planName = plan.name,
+                                amountUzs = shownPrice,
+                                yearlyBilling = yearly
+                            )
+                        },
+                        onResetBillingState = billingManager::resetState,
                         onSelectPlan = viewModel::requestPlanCheckout,
                         promoLoading = promoLoading,
                         promoFeedback = promoFeedback,
@@ -583,3 +625,9 @@ private fun channelToPlayerRequest(channel: ChannelItem, archiveTitle: String?):
         posterKey = if (channel.category == "Sport") "sport" else "hero",
         liveStream = archiveTitle == null,
     )
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}

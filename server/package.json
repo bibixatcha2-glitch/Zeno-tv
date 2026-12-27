@@ -1,0 +1,23 @@
+{
+  "name": "zeno-tv-billing-server",
+  "version": "1.0.0",
+  "description": "Node.js Google Play Billing verification and RTDN webhook server for ZENO TV",
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "check": "node --check index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "firebase-admin": "^13.1.0",
+    "google-auth-library": "^9.15.1",
+    "helmet": "^8.0.0"
+  }
+}
