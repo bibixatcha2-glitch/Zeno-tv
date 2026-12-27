@@ -96,7 +96,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag }}
-          name: ZENO TV v1.0
+          name: zeno tv v1.0
           draft: false
           prerelease: false
           make_latest: true
