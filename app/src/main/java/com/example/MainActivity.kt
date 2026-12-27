@@ -165,7 +165,7 @@ private fun ZenoGuestApp() {
             request = request,
             defaultQuality = "auto",
             autoReconnect = true,
-            onSaveProgress = {},
+            onSaveProgress = { _, _ -> },
             onBack = { activePlayer = null },
         )
         return
