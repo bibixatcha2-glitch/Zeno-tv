@@ -29,9 +29,13 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
       - name: Prepare signing keystore
         run: |
@@ -51,11 +55,8 @@ jobs:
             echo "Generated fallback debug.keystore"
           fi
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
-
       - name: Build ZENO TV v1.0 APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Optional signed Release APK (if secrets configured)
         env:
@@ -66,7 +67,7 @@ jobs:
           if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > my-upload-key.jks
             export KEYSTORE_PATH="$GITHUB_WORKSPACE/my-upload-key.jks"
-            ./gradlew :app:assembleRelease --no-daemon
+            gradle :app:assembleRelease --no-daemon
             rm -f my-upload-key.jks
           else
             echo "Release keystore secrets not set; skipping release APK."
