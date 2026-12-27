@@ -1,0 +1,238 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized platform administrator record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["OWNER", "ADMIN", "EDITOR"] },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered ZENO TV user profile (no self-assigned roles)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "preferredLanguage": { "type": "string", "enum": ["uz", "ru", "en"] },
+        "preferredQuality": { "type": "string", "enum": ["auto", "1080p", "720p", "480p"] },
+        "autoReconnect": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "preferredQuality", "autoReconnect", "createdAt", "updatedAt"]
+    },
+    "Device": {
+      "title": "Device",
+      "description": "User connected Android device",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "platform": { "type": "string" },
+        "osVersion": { "type": "string" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceName", "platform", "osVersion", "lastActiveAt", "createdAt"]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "User favorite channel, movie, or series",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contentId": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["LIVE", "MOVIE", "SERIES"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "posterKey": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contentId", "contentType", "title", "createdAt"]
+    },
+    "WatchHistory": {
+      "title": "WatchHistory",
+      "description": "Chronological watch history entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contentId": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["LIVE", "MOVIE", "SERIES"] },
+        "title": { "type": "string" },
+        "episodeLabel": { "type": "string" },
+        "posterKey": { "type": "string" },
+        "watchedSeconds": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "watchedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contentId", "contentType", "title", "watchedSeconds", "durationSeconds", "watchedAt"]
+    },
+    "ContinueWatching": {
+      "title": "ContinueWatching",
+      "description": "Saved playback resume position",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "contentId": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["LIVE", "MOVIE", "SERIES"] },
+        "title": { "type": "string" },
+        "episodeLabel": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "posterKey": { "type": "string" },
+        "positionSeconds": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contentId", "contentType", "title", "streamUrl", "positionSeconds", "durationSeconds", "updatedAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "User subscription status and expiry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "planId": { "type": "string" },
+        "planName": { "type": "string" },
+        "status": { "type": "string", "enum": ["TRIAL", "ACTIVE", "EXPIRED"] },
+        "maxDevices": { "type": "integer" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "planId", "planName", "status", "maxDevices", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Checkout session record (no card numbers stored)",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "planId": { "type": "string" },
+        "planName": { "type": "string" },
+        "amountUzs": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "PAID", "FAILED", "CANCELLED"] },
+        "provider": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "planId", "planName", "amountUzs", "status", "provider", "createdAt", "updatedAt"]
+    },
+    "Plan": {
+      "title": "Plan",
+      "description": "Subscription tariff plan managed by admin",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "durationDays": { "type": "integer" },
+        "priceUzs": { "type": "integer" },
+        "maxDevices": { "type": "integer" },
+        "features": { "type": "string" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "durationDays", "priceUzs", "maxDevices", "features", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Live TV channel entry linked with Xtream stream ID",
+      "type": "object",
+      "properties": {
+        "providerStreamId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "channelNumber": { "type": "integer" },
+        "badgeCode": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "qualityLabel": { "type": "string" },
+        "catchupSupported": { "type": "boolean" },
+        "catchupDays": { "type": "integer" },
+        "nowTitle": { "type": "string" },
+        "nextTitle": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerStreamId", "name", "category", "channelNumber", "badgeCode", "streamUrl", "qualityLabel", "catchupSupported", "catchupDays", "published", "createdAt", "updatedAt"]
+    },
+    "Movie": {
+      "title": "Movie",
+      "description": "VOD movie catalog entry",
+      "type": "object",
+      "properties": {
+        "providerStreamId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "genre": { "type": "string" },
+        "year": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "rating": { "type": "number" },
+        "qualityLabel": { "type": "string" },
+        "posterKey": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "trailerUrl": { "type": "string" },
+        "audioTracks": { "type": "string" },
+        "subtitleTracks": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerStreamId", "title", "description", "genre", "year", "durationMinutes", "rating", "qualityLabel", "posterKey", "streamUrl", "published", "createdAt", "updatedAt"]
+    },
+    "SeriesItem": {
+      "title": "SeriesItem",
+      "description": "TV series catalog entry",
+      "type": "object",
+      "properties": {
+        "providerSeriesId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "genre": { "type": "string" },
+        "year": { "type": "integer" },
+        "seasonsCount": { "type": "integer" },
+        "rating": { "type": "number" },
+        "posterKey": { "type": "string" },
+        "streamUrl": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["providerSeriesId", "title", "description", "genre", "year", "seasonsCount", "rating", "posterKey", "streamUrl", "published", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action audit journal entry",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorLabel": { "type": "string" },
+        "action": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityTitle": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorLabel", "action", "entityType", "entityTitle", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Admin role grants" },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User profile & preferences" },
+    "/users/{userId}/devices/{deviceId}": { "schema": { "$ref": "#/entities/Device" }, "description": "Connected devices" },
+    "/users/{userId}/favorites/{favoriteId}": { "schema": { "$ref": "#/entities/Favorite" }, "description": "User favorites" },
+    "/users/{userId}/watch_history/{historyId}": { "schema": { "$ref": "#/entities/WatchHistory" }, "description": "User watch history" },
+    "/users/{userId}/continue_watching/{itemId}": { "schema": { "$ref": "#/entities/ContinueWatching" }, "description": "Playback progress" },
+    "/users/{userId}/subscription/{subId}": { "schema": { "$ref": "#/entities/Subscription" }, "description": "User subscription status" },
+    "/users/{userId}/payments/{paymentId}": { "schema": { "$ref": "#/entities/PaymentRecord" }, "description": "Payment checkout records" },
+    "/plans/{planId}": { "schema": { "$ref": "#/entities/Plan" }, "description": "Tariff plans" },
+    "/channels/{channelId}": { "schema": { "$ref": "#/entities/Channel" }, "description": "Live TV channels" },
+    "/movies/{movieId}": { "schema": { "$ref": "#/entities/Movie" }, "description": "VOD movies" },
+    "/series/{seriesId}": { "schema": { "$ref": "#/entities/SeriesItem" }, "description": "TV series" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable admin audit log" }
+  }
+}

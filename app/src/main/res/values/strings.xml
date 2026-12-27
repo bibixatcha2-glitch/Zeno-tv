@@ -1,0 +1,108 @@
+<resources>
+    <string name="app_name">ZENO TV</string>
+
+    <!-- Navigatsiya -->
+    <string name="nav_home">Bosh sahifa</string>
+    <string name="nav_live">Live TV</string>
+    <string name="nav_cinema">Kinoteatr</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Kirish (Auth) -->
+    <string name="auth_brand_tagline">Jonli televideniye, filmlar va seriallar — bitta zamonaviy platformada</string>
+    <string name="auth_feature_live">Jonli kanallar va EPG jadvali</string>
+    <string name="auth_feature_vod">4K filmlar va mashhur seriallar</string>
+    <string name="auth_feature_sync">Sevimlilar va tomosha tarixi bulutda</string>
+    <string name="auth_google_btn">Google orqali kirish</string>
+    <string name="auth_security_note">Xtream API hisob ma’lumotlari ilovada ochiq saqlanmaydi va xavfsiz himoyalanadi.</string>
+    <string name="auth_error_generic">Kirishda xatolik yuz berdi. Qaytadan urinib ko‘ring.</string>
+
+    <!-- Bosh sahifa -->
+    <string name="home_watch_now">Tomosha qilish</string>
+    <string name="home_continue_watching">Davom ettirish</string>
+    <string name="home_live_now">Hozir jonli efirda</string>
+    <string name="home_new_movies">Yangi filmlar</string>
+    <string name="home_popular_series">Mashhur seriallar</string>
+    <string name="home_see_all">Barchasi</string>
+
+    <!-- Live TV va EPG -->
+    <string name="live_search_hint">Kanal qidirish…</string>
+    <string name="live_badge">JONLI</string>
+    <string name="live_catchup_badge">Arxiv: %1$d kun</string>
+    <string name="live_no_catchup">Ushbu kanalda arxiv (Catch-up) mavjud emas</string>
+    <string name="live_epg_title">Dasturlar jadvali (EPG)</string>
+    <string name="live_epg_now">Hozir</string>
+    <string name="live_epg_next">Keyingi</string>
+    <string name="live_watch_live">Jonli ko‘rish</string>
+    <string name="live_watch_archive">Arxivdan ko‘rish</string>
+    <string name="live_empty">Bu bo‘limda hozircha kanal topilmadi</string>
+
+    <!-- Kinoteatr / VOD -->
+    <string name="cinema_tab_movies">Filmlar</string>
+    <string name="cinema_tab_series">Seriallar</string>
+    <string name="cinema_search_hint">Film yoki serial qidirish…</string>
+    <string name="cinema_all_genres">Barchasi</string>
+    <string name="cinema_empty">Qidiruv bo‘yicha kontent topilmadi</string>
+    <string name="detail_watch">Ko‘rish</string>
+    <string name="detail_resume">Davom ettirish</string>
+    <string name="detail_trailer">Treyler</string>
+    <string name="detail_favorite_add">Sevimlilarga</string>
+    <string name="detail_favorite_remove">Sevimlilarda</string>
+    <string name="detail_audio">Audio</string>
+    <string name="detail_subtitles">Subtitrlar</string>
+    <string name="detail_seasons">Fasllar va qismlar</string>
+    <string name="detail_season_label">%1$d-fasl</string>
+    <string name="detail_episode_label">%1$d-qism</string>
+
+    <!-- Video Player -->
+    <string name="player_buffering">Yuklanmoqda…</string>
+    <string name="player_error_title">Oqimni yuklashda xatolik</string>
+    <string name="player_retry">Qayta ulanish</string>
+    <string name="player_quality">Sifat</string>
+    <string name="player_audio_sub">Audio / Subtitr</string>
+    <string name="player_auto">Avto</string>
+    <string name="player_fullscreen">To‘liq ekran</string>
+    <string name="player_exit_fullscreen">Kichraytirish</string>
+    <string name="player_sub_off">O‘chirilgan</string>
+
+    <!-- Profil -->
+    <string name="profile_subscription">Obuna va tariflar</string>
+    <string name="profile_devices">Ulangan qurilmalar</string>
+    <string name="profile_favorites">Sevimlilar</string>
+    <string name="profile_history">Tomosha tarixi</string>
+    <string name="profile_settings">Sozlamalar</string>
+    <string name="profile_admin">Admin panel</string>
+    <string name="profile_sign_out">Hisobdan chiqish</string>
+    <string name="profile_device_limit">Qurilmalar limiti: %1$d / %2$d</string>
+    <string name="profile_clear_history">Tarixni tozalash</string>
+    <string name="profile_choose_plan">Tanlash</string>
+    <string name="profile_active_plan">Faol tarif</string>
+    <string name="profile_payment_note">To‘lov kartasi ma’lumotlari ilovada saqlanmaydi. To‘lov so‘rovi serverda tasdiqlangach obuna faollashadi.</string>
+    <string name="profile_language">Interfeys tili</string>
+    <string name="profile_language_uz">O‘zbekcha (faol)</string>
+    <string name="profile_language_soon">Русский va English — tez orada</string>
+
+    <!-- Admin Panel -->
+    <string name="admin_title">ZENO Admin Panel</string>
+    <string name="admin_tab_dashboard">Dashboard</string>
+    <string name="admin_tab_catalog">Katalog</string>
+    <string name="admin_tab_plans">Tariflar</string>
+    <string name="admin_tab_xtream">Xtream API</string>
+    <string name="admin_tab_audit">Audit</string>
+    <string name="admin_add_channel">Kanal qo‘shish</string>
+    <string name="admin_add_movie">Film qo‘shish</string>
+    <string name="admin_add_series">Serial qo‘shish</string>
+    <string name="admin_add_plan">Tarif qo‘shish</string>
+    <string name="admin_seed_catalog">Namuna katalogni yuklash</string>
+    <string name="admin_xtream_warning">Ishlab chiqarish rejimida Xtream login/parol faqat himoyalangan backend serverda saqlanishi kerak.</string>
+    <string name="admin_xtream_test">API ni sinash</string>
+
+    <!-- Umumiy -->
+    <string name="action_back">Orqaga</string>
+    <string name="action_close">Yopish</string>
+    <string name="action_save">Saqlash</string>
+    <string name="action_delete">O‘chirish</string>
+    <string name="action_cancel">Bekor qilish</string>
+    <string name="action_retry">Qayta urinish</string>
+    <string name="error_network">Internet ulanishini tekshiring</string>
+    <string name="cd_brand_logo">ZENO TV logotipi</string>
+</resources>

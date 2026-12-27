@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zeno_bg">#060608</color>
+    <color name="zeno_surface">#0E0F13</color>
+    <color name="zeno_primary">#F2264B</color>
+    <color name="zeno_cyan">#D8B56C</color>
+</resources>

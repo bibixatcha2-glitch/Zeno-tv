@@ -1,0 +1,120 @@
+name: ZENO TV v1.0 Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build APK & Publish Release Assets
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare signing keystore
+        run: |
+          if [ -f debug.keystore.base64 ]; then
+            tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
+            echo "Decoded debug.keystore from debug.keystore.base64"
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "Generated fallback debug.keystore"
+          fi
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build ZENO TV v1.0 APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Optional signed Release APK (if secrets configured)
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > my-upload-key.jks
+            export KEYSTORE_PATH="$GITHUB_WORKSPACE/my-upload-key.jks"
+            ./gradlew :app:assembleRelease --no-daemon
+            rm -f my-upload-key.jks
+          else
+            echo "Release keystore secrets not set; skipping release APK."
+          fi
+
+      - name: Prepare Release Assets
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ZENO-TV-v1.0.apk
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk dist/ZENO-TV-v1.0-release.apk
+          fi
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          ls -lh dist
+
+      - name: Determine release tag
+        id: release_meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=v1.0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: ZENO TV v1.0
+          draft: false
+          prerelease: false
+          make_latest: true
+          body: |
+            ## ZENO TV v1.0
+
+            Android telefon va planshetlar uchun zamonaviy IPTV / OTT va VOD striming ilovasi.
+
+            ### Asosiy imkoniyatlar
+            - **Live TV & EPG:** Jonli kanallar, dasturlar jadvali va Catch-up arxiv
+            - **Kinoteatr:** 4K / Full HD filmlar va fasl/qism bo‘yicha seriallar
+            - **Media3 ExoPlayer:** HLS / MP4 striming, sifat va audio tanlash, davom ettirish
+            - **Profil & Obuna:** Google orqali kirish, qurilmalar nazorati, sevimlilar, tarix va promokod tizimi
+            - **Admin Panel:** Katalog boshqaruvi, Xtream API ulanish testi va audit jurnali
+
+            ### O‘rnatish
+            Quyidagi **Assets** bo‘limidan `ZENO-TV-v1.0.apk` faylini yuklab oling va Android qurilmangizda o‘rnating.
+          files: |
+            dist/ZENO-TV-v1.0.apk
+            dist/ZENO-TV-v1.0-release.apk
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: false

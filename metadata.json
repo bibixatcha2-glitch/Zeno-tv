@@ -1,0 +1,6 @@
+{
+  "name": "ZENO TV",
+  "description": "Xtream Codes API bilan ishlaydigan zamonaviy Android IPTV/OTT va VOD striming platformasi: jonli televideniye, EPG, filmlar, seriallar, obuna va admin panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
