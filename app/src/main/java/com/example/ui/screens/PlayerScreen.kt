@@ -100,6 +100,7 @@ fun PlayerScreen(
     var isPlaying by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var isFullscreen by remember { mutableStateOf(false) }
+    var reconnectAttempts by remember { mutableLongStateOf(0L) }
 
     var currentPositionMs by remember { mutableLongStateOf(request.startPositionSeconds * 1000L) }
     var durationMs by remember { mutableLongStateOf(request.expectedDurationSeconds * 1000L) }
@@ -136,6 +137,7 @@ fun PlayerScreen(
     fun reconnectPlayer() {
         errorMessage = null
         isBuffering = true
+        reconnectAttempts++
         val resumeMs = exoPlayer.currentPosition.coerceAtLeast(0L)
         exoPlayer.setMediaItem(MediaItem.fromUri(request.streamUrl))
         if (!request.liveStream && resumeMs > 0L) {
@@ -173,10 +175,16 @@ fun PlayerScreen(
 
             override fun onPlayerError(error: PlaybackException) {
                 isBuffering = false
-                errorMessage = if (autoReconnect) {
-                    "Internet aloqasi uzildi yoki oqim mavjud emas (${error.errorCodeName}). Qayta ulanishga urinib ko‘ring."
-                } else {
-                    "Oqimni ijro etishda xatolik (${error.errorCodeName})."
+                errorMessage = when (error.errorCode) {
+                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                    PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
+                        "Internet aloqasi yo‘q yoki serverga ulanish vaqti tugadi."
+                    PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
+                        "Oqim serveri oqimni rad etdi (403/404). Manba havolasini tekshirish kerak."
+                    PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+                    PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ->
+                        "Oqim formati mos emas yoki manifest buzilgan."
+                    else -> "Oqimni ijro etishda xatolik yuz berdi."
                 }
             }
         }
@@ -188,6 +196,13 @@ fun PlayerScreen(
             exoPlayer.removeListener(listener)
             exoPlayer.release()
             activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    LaunchedEffect(errorMessage) {
+        if (errorMessage != null && autoReconnect && reconnectAttempts < 2L) {
+            delay(2500L)
+            reconnectPlayer()
         }
     }
 
@@ -280,7 +295,10 @@ fun PlayerScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(
-                        onClick = ::reconnectPlayer,
+                        onClick = {
+                            reconnectAttempts = 0L
+                            reconnectPlayer()
+                        },
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         modifier = Modifier.testTag("player_retry_button")
