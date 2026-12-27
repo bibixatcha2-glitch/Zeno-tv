@@ -92,6 +92,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.FirebaseApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -107,14 +108,28 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AppNavigation() {
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    val context = LocalContext.current
+    val firebaseAuth = remember {
+        try {
+            if (FirebaseApp.getApps(context).isNotEmpty()) Firebase.auth else null
+        } catch (_: Exception) {
+            null
+        }
+    }
 
-    DisposableEffect(Unit) {
+    if (firebaseAuth == null) {
+        ZenoGuestApp()
+        return
+    }
+
+    var currentUser by remember { mutableStateOf(firebaseAuth.currentUser) }
+
+    DisposableEffect(firebaseAuth) {
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+        firebaseAuth.addAuthStateListener(listener)
+        onDispose { firebaseAuth.removeAuthStateListener(listener) }
     }
 
     val user = currentUser
@@ -123,6 +138,196 @@ private fun AppNavigation() {
     } else {
         key(user.uid) {
             ZenoAuthenticatedApp(user = user)
+        }
+    }
+}
+
+@Composable
+private fun ZenoGuestApp() {
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var activePlayer by remember { mutableStateOf<PlayerRequest?>(null) }
+    var selectedMovie by remember { mutableStateOf<MovieItem?>(null) }
+    var selectedSeries by remember { mutableStateOf<SeriesItem?>(null) }
+
+    val movies = SeedCatalog.defaultMovies
+    val series = SeedCatalog.defaultSeries
+    val channels = SeedCatalog.defaultChannels
+    val navTabs = remember {
+        listOf(
+            NavTab(R.string.nav_home, Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
+            NavTab(R.string.nav_live, Icons.Rounded.LiveTv, Icons.Outlined.LiveTv, "nav_live"),
+            NavTab(R.string.nav_cinema, Icons.Rounded.Movie, Icons.Outlined.Movie, "nav_cinema"),
+        )
+    }
+
+    activePlayer?.let { request ->
+        PlayerScreen(
+            request = request,
+            defaultQuality = "auto",
+            autoReconnect = true,
+            onSaveProgress = {},
+            onBack = { activePlayer = null },
+        )
+        return
+    }
+
+    selectedMovie?.let { movie ->
+        MovieDetailScreen(
+            movie = movie,
+            isFavorite = false,
+            resumeSeconds = 0L,
+            onBack = { selectedMovie = null },
+            onPlay = { trailer ->
+                activePlayer = PlayerRequest(
+                    contentId = movie.id.ifBlank { movie.providerStreamId },
+                    contentType = ContentType.MOVIE,
+                    title = movie.title,
+                    subtitle = if (trailer) "Treyler" else "${movie.year} • ${movie.genre}",
+                    streamUrl = if (trailer && movie.trailerUrl.isNotBlank()) movie.trailerUrl else movie.streamUrl,
+                    posterKey = movie.posterKey,
+                    liveStream = false,
+                    expectedDurationSeconds = movie.durationMinutes * 60L,
+                )
+            },
+            onToggleFavorite = {},
+        )
+        return
+    }
+
+    selectedSeries?.let { item ->
+        SeriesDetailScreen(
+            series = item,
+            isFavorite = false,
+            onBack = { selectedSeries = null },
+            onPlayEpisode = { episode ->
+                activePlayer = PlayerRequest(
+                    contentId = "${item.id}_${episode.episodeNumber}",
+                    contentType = ContentType.SERIES,
+                    title = item.title,
+                    subtitle = episode.title,
+                    streamUrl = episode.streamUrl,
+                    posterKey = item.posterKey,
+                    liveStream = false,
+                    expectedDurationSeconds = episode.durationMinutes * 60L,
+                )
+            },
+            onToggleFavorite = {},
+        )
+        return
+    }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val useRail = maxWidth >= 600.dp
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            contentWindowInsets = WindowInsets.safeDrawing,
+            bottomBar = {
+                if (!useRail) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceAround,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            navTabs.forEachIndexed { idx, tab ->
+                                val selected = selectedTab == idx
+                                IconButton(
+                                    onClick = { selectedTab = idx },
+                                    modifier = Modifier.weight(1f),
+                                ) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Icon(
+                                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                            contentDescription = stringResource(tab.labelRes),
+                                            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+        ) { inner ->
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(inner),
+            ) {
+                if (useRail) {
+                    NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+                        navTabs.forEachIndexed { idx, tab ->
+                            NavigationRailItem(
+                                selected = selectedTab == idx,
+                                onClick = { selectedTab = idx },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selectedTab == idx) tab.selectedIcon else tab.unselectedIcon,
+                                        contentDescription = stringResource(tab.labelRes),
+                                    )
+                                },
+                                label = { Text(stringResource(tab.labelRes)) },
+                            )
+                        }
+                    }
+                }
+
+                when (selectedTab) {
+                    0 -> HomeScreen(
+                        movies = movies,
+                        series = series,
+                        channels = channels,
+                        continueWatching = emptyList(),
+                        favoriteIds = emptySet(),
+                        isAdmin = false,
+                        showSeedPrompt = false,
+                        onPlayMovie = { movie ->
+                            activePlayer = PlayerRequest(
+                                contentId = movie.id.ifBlank { movie.providerStreamId },
+                                contentType = ContentType.MOVIE,
+                                title = movie.title,
+                                subtitle = "${movie.year} • ${movie.genre}",
+                                streamUrl = movie.streamUrl,
+                                posterKey = movie.posterKey,
+                                liveStream = false,
+                                expectedDurationSeconds = movie.durationMinutes * 60L,
+                            )
+                        },
+                        onOpenMovieDetail = { selectedMovie = it },
+                        onOpenSeriesDetail = { selectedSeries = it },
+                        onOpenChannel = { channel -> activePlayer = channelToPlayerRequest(channel, null) },
+                        onResumeItem = {},
+                        onToggleHeroFavorite = { _, _ -> },
+                        onNavigateToLive = { selectedTab = 1 },
+                        onNavigateToCinema = { selectedTab = 2 },
+                        onNavigateToAdmin = {},
+                        onSeedCatalog = {},
+                        modifier = Modifier.weight(1f),
+                    )
+                    1 -> LiveTvScreen(
+                        channels = channels,
+                        favoriteIds = emptySet(),
+                        onPlayChannel = { channel, epg -> activePlayer = channelToPlayerRequest(channel, epg?.title) },
+                        onToggleFavorite = { _, _ -> },
+                        modifier = Modifier.weight(1f),
+                    )
+                    2 -> CinemaScreen(
+                        movies = movies,
+                        series = series,
+                        favoriteIds = emptySet(),
+                        onSelectMovie = { selectedMovie = it },
+                        onSelectSeries = { selectedSeries = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
     }
 }
